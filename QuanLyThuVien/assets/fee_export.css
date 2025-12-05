@@ -1,0 +1,127 @@
+/* =========================================
+   CSS cho trang tai_vu/fee_export_form.php
+   ========================================= */
+
+.fee-export-wrapper {
+  max-width: 900px;
+  margin: 35px auto;
+  padding: 0 15px;
+}
+
+.fee-export-card {
+  background: #ffffff;
+  border-radius: 22px;
+  padding: 28px 38px 32px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+}
+
+/* Tiêu đề */
+.fee-export-title {
+  margin: 0 0 18px;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #222;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Form */
+.fee-export-form {
+  margin-top: 10px;
+}
+
+.fee-export-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* Ô label + input */
+.fee-export-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+}
+
+.fee-export-field label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #444;
+  margin-bottom: 4px;
+}
+
+.fee-export-field input[type="date"] {
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #d0d7e2;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.fee-export-field input[type="date"]:focus {
+  border-color: #1e9fff;
+  box-shadow: 0 0 0 3px rgba(30, 159, 255, 0.18);
+}
+
+/* Nút xuất báo cáo */
+.fee-export-actions {
+  margin-left: auto;
+}
+
+.fee-export-btn {
+  padding: 10px 26px;
+  border-radius: 999px;
+  border: none;
+  font-size: 0.98rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: linear-gradient(90deg, #1e9fff, #00d2ff);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(0, 150, 255, 0.5);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.2s;
+  white-space: nowrap;
+}
+
+.fee-export-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 150, 255, 0.55);
+  opacity: 0.95;
+}
+
+.fee-export-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(0, 150, 255, 0.4);
+}
+
+/* Ghi chú */
+.fee-export-note {
+  margin-top: 14px;
+  font-size: 0.9rem;
+  color: #555;
+}
+
+/* Responsive cho màn nhỏ */
+@media (max-width: 640px) {
+  .fee-export-card {
+    padding: 20px 18px 22px;
+    border-radius: 18px;
+  }
+
+  .fee-export-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .fee-export-actions {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .fee-export-btn {
+    width: 100%;
+    text-align: center;
+  }
+}

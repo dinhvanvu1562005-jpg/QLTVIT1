@@ -1,0 +1,97 @@
+/* assets/fee_report.css */
+
+.fee-report-page {
+  display: flex;
+  justify-content: center;
+  padding: 40px 16px;
+}
+
+.fee-report-card {
+  background: #fff;
+  max-width: 520px;
+  width: 100%;
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  padding: 24px 28px 28px;
+}
+
+.fee-report-title {
+  text-align: center;
+  margin-top: 0;
+  margin-bottom: 12px;
+  font-size: 22px;
+  color: #0d47a1;
+}
+
+.fee-report-desc {
+  text-align: center;
+  margin-bottom: 20px;
+  color: #555;
+  font-size: 14px;
+}
+
+.fee-report-form .form-row {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 14px;
+}
+
+.fee-report-form label {
+  font-weight: 600;
+  margin-bottom: 4px;
+  color: #333;
+}
+
+.fee-report-form input[type="date"] {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #ccd4e0;
+  font-size: 14px;
+}
+
+.fee-report-form input[type="date"]:focus {
+  outline: none;
+  border-color: #2196f3;
+  box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.15);
+}
+
+.note {
+  font-size: 13px;
+  color: #666;
+  margin-top: 4px;
+  margin-bottom: 18px;
+}
+
+.btn-export {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(90deg, #2196f3, #00c4ff);
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s;
+}
+
+.btn-export:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+  opacity: 0.96;
+}
+
+.fee-report-back {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.fee-report-back a {
+  font-size: 14px;
+  color: #1976d2;
+  text-decoration: none;
+}
+
+.fee-report-back a:hover {
+  text-decoration: underline;
+}

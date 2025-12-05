@@ -1,0 +1,149 @@
+/* ====== TRANG THỐNG KÊ THƯ VIỆN (THỦ KHO) ====== */
+
+.stats-page {
+  display: flex;
+  justify-content: center;
+  padding: 32px 0 48px;
+}
+
+.stats-card {
+  width: min(1100px, 100% - 40px);
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow: 0 10px 25px rgba(15, 116, 185, 0.15);
+  padding: 24px 28px 32px;
+  box-sizing: border-box;
+}
+
+/* Header */
+.stats-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.stats-header-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  background: linear-gradient(135deg, #4facfe, #00f2fe);
+  color: #fff;
+}
+
+.stats-header-text h2 {
+  margin: 0 0 4px 0;
+  font-size: 22px;
+}
+
+.stats-header-text p {
+  margin: 0;
+  font-size: 13px;
+  color: #6c757d;
+}
+
+/* Top row */
+.stats-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+/* 3 box tổng quan */
+.stats-boxes {
+  flex: 1 1 360px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+.stat-card-small {
+  background: #f9fbff;
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: 0 4px 10px rgba(0, 123, 255, 0.08);
+}
+
+.stat-label {
+  font-size: 13px;
+  color: #6c757d;
+  margin-bottom: 6px;
+}
+
+.stat-value {
+  font-size: 26px;
+  font-weight: 700;
+  color: #007bff;
+}
+
+.stat-value.money {
+  font-size: 20px;
+}
+
+/* Top lý do thu tiền */
+.stats-top-right {
+  flex: 1 1 260px;
+}
+
+.stats-subtitle {
+  margin: 0 0 8px 0;
+  font-size: 16px;
+}
+
+/* Tables */
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: #ffffff;
+}
+
+.stats-table thead {
+  background: #f5f8ff;
+}
+
+.stats-table th,
+.stats-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #e9ecef;
+  text-align: left;
+}
+
+.stats-table th {
+  font-weight: 600;
+}
+
+/* Bottom row */
+.stats-bottom-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.stats-half {
+  flex: 1 1 320px;
+}
+
+.stats-empty {
+  text-align: center;
+  padding: 10px 4px;
+  color: #6c757d;
+  font-style: italic;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .stats-card {
+    padding: 18px 16px 24px;
+    border-radius: 18px;
+  }
+  .stats-top-row,
+  .stats-bottom-row {
+    flex-direction: column;
+  }
+}

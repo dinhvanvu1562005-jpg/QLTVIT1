@@ -1,0 +1,239 @@
+/* ================================
+   CSS cho trang Thể loại sách
+   dùng chung cho thu_kho/categories.php
+   ================================ */
+
+.cat-page {
+  min-height: calc(100vh - 80px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 40px;
+  padding-bottom: 40px;
+  box-sizing: border-box;
+}
+
+/* Card chính */
+.cat-card {
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow: 0 18px 40px rgba(15, 52, 96, 0.15);
+  padding: 28px 34px 30px;
+  min-width: 420px;
+  max-width: 520px;
+  font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont,
+    sans-serif;
+}
+
+/* Header */
+.cat-title {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0 0 10px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #222;
+}
+
+.cat-title::before {
+  content: "📂";
+  font-size: 24px;
+}
+
+/* Dòng chứa tiêu đề + nút */
+.cat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+/* Link “Thêm thể loại” ở view list */
+.cat-add-btn {
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: linear-gradient(120deg, #4facfe, #00c6ff);
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 6px 12px rgba(0, 198, 255, 0.3);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.cat-add-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.03);
+  box-shadow: 0 10px 20px rgba(0, 198, 255, 0.35);
+}
+
+/* Bảng */
+.cat-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  margin-top: 8px;
+}
+
+.cat-table thead tr {
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.cat-table th,
+.cat-table td {
+  padding: 8px 4px;
+  text-align: left;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.cat-table th {
+  font-weight: 600;
+  color: #374151;
+}
+
+.cat-table tbody tr:nth-child(odd) {
+  background-color: #f9fafb;
+}
+
+.cat-table tbody tr:hover {
+  background-color: #eef5ff;
+}
+
+/* Cột hành động */
+.cat-actions {
+  font-size: 13px;
+}
+
+.cat-link-edit,
+.cat-link-delete {
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.cat-link-edit {
+  color: #2563eb;
+}
+
+.cat-link-edit:hover {
+  text-decoration: underline;
+}
+
+.cat-link-delete {
+  color: #dc2626;
+}
+
+.cat-link-delete:hover {
+  text-decoration: underline;
+}
+
+.cat-sep {
+  color: #9ca3af;
+  margin: 0 3px;
+}
+
+/* Dòng “không có dữ liệu” */
+.cat-empty {
+  text-align: center;
+  padding: 18px 0;
+  color: #6b7280;
+}
+
+/* ----- Form thêm / sửa ----- */
+
+.cat-form {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cat-label {
+  font-size: 14px;
+  color: #374151;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cat-input {
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cat-input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+}
+
+/* Nút trong form */
+.cat-form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.cat-btn-primary,
+.cat-btn-secondary {
+  padding: 7px 14px;
+  font-size: 13px;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.1s ease;
+}
+
+.cat-btn-primary {
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+  color: #fff;
+  box-shadow: 0 6px 12px rgba(37, 99, 235, 0.25);
+}
+
+.cat-btn-primary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.03);
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.3);
+}
+
+.cat-btn-secondary {
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.cat-btn-secondary:hover {
+  background: #e5e7eb;
+}
+
+/* Thông báo lỗi */
+.cat-error {
+  color: #b91c1c;
+  background: #fee2e2;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+/* Responsive nhỏ */
+@media (max-width: 480px) {
+  .cat-card {
+    width: 90%;
+    min-width: 0;
+    padding: 20px 18px 22px;
+  }
+  .cat-title {
+    font-size: 18px;
+  }
+}
