@@ -1,9 +1,13 @@
 <?php
 require_once '../core/functions.php';
 require_login();
-require_role(['thuthu', 'admin']);
+require_role(array('thuthu', 'admin'));
 
 global $pdo;
+
+// Gọi DAO
+require_once '../core/dao/BorrowDAO.php';
+$borrowDao = new BorrowDAO($pdo);
 
 // Cấu hình mức phạt / ngày
 const FINE_PER_DAY = 2000;
@@ -28,19 +32,8 @@ if ($ma_phieu_raw !== '') {
         $loi = 'Mã phiếu không hợp lệ.';
     } else {
         try {
-            // Lấy thông tin phiếu mượn
-            $sql = "
-                SELECT  b.*,
-                        r.fullname AS reader_name,
-                        bk.title   AS book_title
-                FROM borrow b
-                JOIN readers r ON b.reader_id = r.id
-                JOIN books   bk ON b.book_id   = bk.id
-                WHERE b.id = :id
-            ";
-            $stmt = $pdo->prepare($sql);
-            $stmt->execute([':id' => $ma_phieu_id]);
-            $thong_tin = $stmt->fetch();
+            // Lấy thông tin phiếu mượn qua DAO (kèm tên bạn đọc + tên sách)
+            $thong_tin = $borrowDao->getDetailById($ma_phieu_id);
 
             if (!$thong_tin) {
                 $loi = 'Không tìm thấy phiếu mượn với mã này.';
@@ -62,7 +55,7 @@ if ($ma_phieu_raw !== '') {
 
                 $fine = $overdueDays * FINE_PER_DAY;
 
-                $ket_qua = [
+                $ket_qua = array(
                     'code'        => format_borrow_code($ma_phieu_id), // dùng hàm trong core
                     'reader_name' => $thong_tin['reader_name'],
                     'book_title'  => $thong_tin['book_title'],
@@ -72,7 +65,7 @@ if ($ma_phieu_raw !== '') {
                     'status'      => $thong_tin['status'],
                     'days'        => $overdueDays,
                     'fine'        => $fine,
-                ];
+                );
             }
         } catch (Exception $e) {
             $loi = 'Có lỗi khi xử lý dữ liệu. Vui lòng thử lại.';
@@ -134,8 +127,3 @@ include '../core/header.php';
 </div>
 
 <?php include '../core/footer.php'; ?>
-
-
-
-
-

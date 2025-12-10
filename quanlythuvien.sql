@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 05, 2025 at 04:22 PM
+-- Generation Time: Dec 10, 2025 at 04:50 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.0.30
 
@@ -280,7 +280,47 @@ INSERT INTO `audit_log` (`id`, `user_id`, `action`, `detail`, `created_at`) VALU
 (242, 8, 'login - User logged in: capthe1', NULL, '2025-12-04 16:27:00'),
 (243, 5, 'login - User logged in: thuthu', NULL, '2025-12-05 15:11:22'),
 (244, 5, 'logout - User logged out', NULL, '2025-12-05 15:11:31'),
-(245, 8, 'login - User logged in: capthe1', NULL, '2025-12-05 15:11:40');
+(245, 8, 'login - User logged in: capthe1', NULL, '2025-12-05 15:11:40'),
+(246, 8, 'logout - User logged out', NULL, '2025-12-05 15:31:48'),
+(247, 10, 'login - User logged in: thukho', NULL, '2025-12-05 15:31:59'),
+(248, 10, 'logout - User logged out', NULL, '2025-12-05 15:32:38'),
+(249, 5, 'login - User logged in: thuthu', NULL, '2025-12-05 15:32:45'),
+(250, 5, 'logout - User logged out', NULL, '2025-12-05 18:33:41'),
+(251, 5, 'login - User logged in: thuthu', NULL, '2025-12-05 18:35:01'),
+(252, 5, 'login - User logged in: thuthu', NULL, '2025-12-06 03:05:53'),
+(253, 5, 'add_borrow - Borrow book_id=16 reader_id=2', NULL, '2025-12-06 03:06:27'),
+(254, 8, 'login - User logged in: capthe1', NULL, '2025-12-06 15:43:00'),
+(255, 5, 'login - User logged in: thuthu', NULL, '2025-12-10 12:58:22'),
+(256, 5, 'logout - User logged out', NULL, '2025-12-10 13:08:00'),
+(257, 5, 'login - User logged in: thuthu', NULL, '2025-12-10 13:09:35'),
+(258, 5, 'logout - User logged out', NULL, '2025-12-10 13:10:18'),
+(259, 8, 'login - User logged in: capthe1', NULL, '2025-12-10 13:10:22'),
+(260, 8, 'logout - User logged out', NULL, '2025-12-10 13:10:27'),
+(261, 10, 'login - User logged in: thukho', NULL, '2025-12-10 13:10:35'),
+(262, 10, 'logout - User logged out', NULL, '2025-12-10 13:11:35'),
+(263, 8, 'login - User logged in: capthe1', NULL, '2025-12-10 13:11:40'),
+(264, 8, 'logout - User logged out', NULL, '2025-12-10 13:11:45'),
+(265, 5, 'login - User logged in: thuthu', NULL, '2025-12-10 13:11:49'),
+(266, 5, 'logout - User logged out', NULL, '2025-12-10 13:15:08'),
+(267, 8, 'login - User logged in: capthe1', NULL, '2025-12-10 13:15:11'),
+(268, 8, 'logout - User logged out', NULL, '2025-12-10 13:15:15'),
+(269, 10, 'login - User logged in: thukho', NULL, '2025-12-10 13:15:19'),
+(270, 10, 'logout - User logged out', NULL, '2025-12-10 13:53:51'),
+(271, 5, 'login - User logged in: thuthu', NULL, '2025-12-10 13:53:56'),
+(272, 5, 'logout - User logged out', NULL, '2025-12-10 13:53:58'),
+(273, 8, 'login - User logged in: capthe1', NULL, '2025-12-10 13:54:01'),
+(274, 8, 'logout - User logged out', NULL, '2025-12-10 13:54:27'),
+(275, 5, 'login - User logged in: thuthu', NULL, '2025-12-10 13:54:30'),
+(276, 5, 'logout - User logged out', NULL, '2025-12-10 14:14:47'),
+(277, 8, 'login - User logged in: capthe1', NULL, '2025-12-10 14:14:50'),
+(278, 8, 'logout - User logged out', NULL, '2025-12-10 14:14:54'),
+(279, 10, 'login - User logged in: thukho', NULL, '2025-12-10 14:15:00'),
+(280, 10, 'logout - User logged out', NULL, '2025-12-10 14:57:19'),
+(281, 5, 'login - User logged in: thuthu', NULL, '2025-12-10 14:57:23'),
+(282, 5, 'logout - User logged out', NULL, '2025-12-10 15:04:05'),
+(283, 5, 'login - User logged in: thuthu', NULL, '2025-12-10 15:04:08'),
+(284, 5, 'logout - User logged out', NULL, '2025-12-10 15:47:25'),
+(285, 8, 'login - User logged in: capthe1', NULL, '2025-12-10 15:47:28');
 
 -- --------------------------------------------------------
 
@@ -311,7 +351,7 @@ CREATE TABLE `books` (
 --
 
 INSERT INTO `books` (`id`, `code`, `title`, `author`, `description`, `publisher`, `publish_year`, `category_id`, `quantity`, `location`, `created_at`, `cover`, `isbn`, `total`, `available`) VALUES
-(16, 'DRPN', 'Sách - Đất Rừng Phương Nam  4.8  5 đánh giá', 'Nhà văn Đoàn Giỏi (1925 - 1989)', NULL, NULL, NULL, 2, 0, NULL, '2025-11-27 02:12:55', 'book_6927b3a77350b.jpg', NULL, 16, 15),
+(16, 'DRPN', 'Sách - Đất Rừng Phương Nam  4.8  5 đánh giá', 'Nhà văn Đoàn Giỏi (1925 - 1989)', NULL, NULL, NULL, 2, 0, NULL, '2025-11-27 02:12:55', 'book_6927b3a77350b.jpg', NULL, 16, 14),
 (17, 'DM1', 'Sách - Dế Mèn Phiêu Lưu Ký (tái bản 2023)', 'Tô Hoài', NULL, NULL, NULL, 2, 0, NULL, '2025-11-27 02:13:30', 'book_6927b3ca25780.jpg', NULL, 18, 16);
 
 -- --------------------------------------------------------
@@ -340,7 +380,8 @@ CREATE TABLE `borrow` (
 INSERT INTO `borrow` (`id`, `reader_id`, `user_id`, `book_id`, `borrow_date`, `due_date`, `return_date`, `status`, `fine`, `created_at`) VALUES
 (4, 2, 5, 17, '2025-12-03', '2026-01-15', NULL, 'dang_muon', 0.00, '2025-12-03 13:20:32'),
 (5, 2, 5, 17, '2025-12-03', '2026-01-16', NULL, 'dang_muon', 0.00, '2025-12-03 18:02:30'),
-(6, 5, 5, 16, '2025-12-04', '2026-01-15', NULL, 'dang_muon', 0.00, '2025-12-04 07:05:53');
+(6, 5, 5, 16, '2025-12-04', '2026-01-15', NULL, 'dang_muon', 0.00, '2025-12-04 07:05:53'),
+(7, 2, 5, 16, '2025-12-06', '2025-12-06', NULL, 'dang_muon', 0.00, '2025-12-06 03:06:27');
 
 -- --------------------------------------------------------
 
@@ -551,7 +592,7 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `audit_log`
 --
 ALTER TABLE `audit_log`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=246;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=286;
 
 --
 -- AUTO_INCREMENT for table `books`
@@ -563,7 +604,7 @@ ALTER TABLE `books`
 -- AUTO_INCREMENT for table `borrow`
 --
 ALTER TABLE `borrow`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `categories`

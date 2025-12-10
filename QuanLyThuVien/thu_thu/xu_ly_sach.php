@@ -1,7 +1,16 @@
 <?php
 require_once '../core/functions.php';
 require_login();
-require_role(['thuthu','admin']);
+require_role(array('thuthu','admin'));
+
+global $pdo;
+
+// Gọi DAO để đồng bộ mô hình, dù trang không truy vấn DB
+require_once '../core/dao/BorrowDAO.php';
+require_once '../core/dao/BookDAO.php';
+
+$borrowDao = new BorrowDAO($pdo);
+$bookDao   = new BookDAO($pdo);
 
 include '../core/header.php';
 ?>
@@ -54,5 +63,3 @@ include '../core/header.php';
 </div>
 
 <?php include '../core/footer.php'; ?>
-
-

@@ -1,7 +1,13 @@
 <?php
 require_once '../core/functions.php';
 require_login();
-require_role(['thuthu', 'admin']);
+require_role(array('thuthu', 'admin'));
+
+global $pdo;
+
+// Gọi DAO(thống kê mượn trả)
+require_once '../core/dao/BorrowDAO.php';
+$borrowDao = new BorrowDAO($pdo);
 
 // số tiền phạt mỗi ngày trễ
 $FINE_PER_DAY = 2000;
@@ -21,22 +27,16 @@ if ($date_from > $date_to) {
     $date_to   = $tmp;
 }
 
-// Lấy toàn bộ phiếu mượn trong khoảng thời gian
-$sqlBorrows = "
-    SELECT id,
-           borrow_date,
-           due_date,
-           return_date,
-           status,
-           book_id
-    FROM borrow
-    WHERE borrow_date BETWEEN :from AND :to
-";
-$stmt = $pdo->prepare($sqlBorrows);
-$stmt->execute([':from' => $date_from, ':to' => $date_to]);
-$borrows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+/* ================== LẤY DỮ LIỆU TỪ DAO ================== */
 
-// Tính tổng lượt mượn, lượt trả, tổng tiền phạt
+// Lấy toàn bộ phiếu mượn trong khoảng thời gian (qua DAO)
+$borrows = $borrowDao->getBorrowsBetween($date_from, $date_to);
+
+// Top 5 sách mượn nhiều nhất trong khoảng thời gian (qua DAO)
+$topBooks = $borrowDao->getTopBooksBetween($date_from, $date_to, 5);
+
+/* ================== TÍNH TOÁN THỐNG KÊ ================== */
+
 $totalBorrow = 0;
 $totalReturn = 0;
 $totalFine   = 0;
@@ -64,22 +64,6 @@ foreach ($borrows as $b) {
         }
     }
 }
-
-// Top 5 sách mượn nhiều nhất trong khoảng thời gian
-$sqlTopBooks = "
-    SELECT bk.id,
-           bk.title,
-           COUNT(*) AS borrow_count
-    FROM borrow b
-    JOIN books bk ON b.book_id = bk.id
-    WHERE b.borrow_date BETWEEN :from AND :to
-    GROUP BY bk.id, bk.title
-    ORDER BY borrow_count DESC
-    LIMIT 5
-";
-$stmt = $pdo->prepare($sqlTopBooks);
-$stmt->execute([':from' => $date_from, ':to' => $date_to]);
-$topBooks = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 include '../core/header.php';
 ?>

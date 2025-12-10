@@ -1,49 +1,19 @@
 <?php
 require_once '../core/functions.php';
 require_login();
-require_role(['thuthu','admin']);
+require_role(array('thuthu','admin'));
 
 global $pdo;
+
+// Gọi DAO
+require_once '../core/dao/BorrowDAO.php';
+$borrowDao = new BorrowDAO($pdo);
 
 $q      = trim($_GET['q'] ?? '');
 $status = $_GET['status'] ?? 'borrowing';
 
-$where  = [];
-$params = [];
-
-// Tìm kiếm theo tên bạn đọc / tên sách
-if ($q !== '') {
-    $where[] = "(r.fullname LIKE :kw OR bk.title LIKE :kw)";
-    $params[':kw'] = "%$q%";
-}
-
-// Lọc trạng thái
-if ($status === 'borrowing') {
-    $where[] = "b.status = 'dang_muon'";
-} elseif ($status === 'returned') {
-    $where[] = "b.status = 'da_tra'";
-} elseif ($status === 'overdue') {
-    $where[] = "b.status = 'dang_muon' AND b.due_date < CURDATE()";
-}
-
-$sql = "
-    SELECT b.*, 
-           r.fullname AS reader_name, 
-           bk.title   AS book_title
-    FROM borrow b
-    JOIN readers r ON r.id = b.reader_id
-    JOIN books   bk ON bk.id = b.book_id
-";
-
-if ($where) {
-    $sql .= " WHERE " . implode(' AND ', $where);
-}
-
-$sql .= " ORDER BY b.id DESC";
-
-$stmt = $pdo->prepare($sql);
-$stmt->execute($params);
-$list = $stmt->fetchAll(PDO::FETCH_ASSOC);
+// Lấy danh sách phiếu mượn theo bộ lọc, dùng DAO
+$list = $borrowDao->searchByStatus($q, $status);
 
 include '../core/header.php';
 ?>
@@ -111,6 +81,3 @@ include '../core/header.php';
 </div>
 
 <?php include '../core/footer.php'; ?>
-
-
-

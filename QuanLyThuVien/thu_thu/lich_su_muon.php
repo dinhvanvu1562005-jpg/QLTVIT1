@@ -1,12 +1,16 @@
 <?php
 require_once '../core/functions.php';
 require_login();
-require_role(['thuthu', 'admin']);
+require_role(array('thuthu', 'admin')); // dùng array() cho PHP cũ
 
 global $pdo;
 
 // cấu hình tiền phạt / ngày
 const FINE_PER_DAY = 2000;
+
+// Gọi DAO
+require_once '../core/dao/BorrowDAO.php';
+$borrowDao = new BorrowDAO($pdo);
 
 // Lấy tham số lọc
 $q          = trim($_GET['q'] ?? '');
@@ -14,56 +18,8 @@ $date_from  = $_GET['date_from'] ?? '';
 $date_to    = $_GET['date_to']   ?? '';
 $status     = $_GET['status']    ?? 'all'; // all | borrowing | returned | overdue
 
-$sql = "
-    SELECT b.id,
-           b.borrow_date,
-           b.due_date,
-           b.return_date,
-           b.status,
-           r.fullname AS reader_name,
-           r.id       AS reader_id,
-           bk.title   AS book_title,
-           bk.id      AS book_id
-    FROM borrow b
-    JOIN readers r ON b.reader_id = r.id
-    JOIN books   bk ON b.book_id   = bk.id
-    WHERE 1=1
-";
-
-$params = [];
-
-// Lọc theo trạng thái
-if ($status !== 'all') {
-    $sql .= " AND b.status = :status";
-    $params[':status'] = $status;
-}
-
-// Lọc theo ngày mượn (tùy chọn)
-if ($date_from !== '') {
-    $sql .= " AND b.borrow_date >= :from";
-    $params[':from'] = $date_from;
-}
-if ($date_to !== '') {
-    $sql .= " AND b.borrow_date <= :to";
-    $params[':to'] = $date_to;
-}
-
-// Tìm kiếm theo từ khóa: tên bạn đọc / mã bạn đọc / tên sách / mã sách
-if ($q !== '') {
-    $sql .= " AND (
-                r.fullname LIKE :kw
-             OR r.id       LIKE :kw
-             OR bk.title   LIKE :kw
-             OR bk.id      LIKE :kw
-           )";
-    $params[':kw'] = "%$q%";
-}
-
-$sql .= " ORDER BY b.borrow_date DESC, b.id DESC LIMIT 300";
-
-$stmt = $pdo->prepare($sql);
-$stmt->execute($params);
-$rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+// Lấy dữ liệu qua DAO
+$rows = $borrowDao->searchHistory($q, $date_from, $date_to, $status, 300);
 
 include '../core/header.php';
 ?>

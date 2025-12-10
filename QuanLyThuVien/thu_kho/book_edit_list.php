@@ -1,14 +1,117 @@
 <?php
 require_once '../core/functions.php';  // ✔ Sửa đường dẫn đúng
 require_login();
-require_role(['thukho','thuthu']);
+require_role(array('thukho', 'thuthu'));   // ✅ Dùng array() cho PHP cũ
 
 global $pdo;
 
 $err = '';
 $success = '';
 
-// Lấy danh sách sách
+// Sách đang chọn (mặc định lấy theo GET)
+$currentId = intval($_GET['id'] ?? 0);
+
+// ================== XỬ LÝ POST (SỬA / XÓA) ==================
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    if (!check_csrf($_POST['csrf'] ?? '')) {
+        $err = 'Token không hợp lệ.';
+    } else {
+
+        // ---- XOÁ SÁCH ----
+        if (isset($_POST['delete_id'])) {
+
+            $deleteId = intval($_POST['delete_id']);
+            if ($deleteId <= 0) {
+                $err = 'Không xác định được sách cần xóa.';
+            } else {
+                // Kiểm tra sách tồn tại
+                $stmt = $pdo->prepare("SELECT * FROM books WHERE id = ?");
+                $stmt->execute(array($deleteId));
+                $bookToDelete = $stmt->fetch(PDO::FETCH_ASSOC);
+
+                if (!$bookToDelete) {
+                    $err = 'Sách không tồn tại.';
+                } else {
+                    // Xóa sách
+                    $del = $pdo->prepare("DELETE FROM books WHERE id = ?");
+                    $del->execute(array($deleteId));
+
+                    audit_log('delete_book', "Delete book id=$deleteId title=" . $bookToDelete['title']);
+
+                    $success = 'Đã xóa sách thành công.';
+
+                    // Nếu đang sửa đúng cuốn vừa xóa thì bỏ chọn
+                    if ($currentId === $deleteId) {
+                        $currentId = 0;
+                    }
+                }
+            }
+
+        // ---- CẬP NHẬT / SỬA SÁCH ----
+        } else {
+
+            $currentId = intval($_POST['id'] ?? 0);
+
+            if ($currentId <= 0) {
+                $err = 'Không xác định được sách cần sửa.';
+            } else {
+
+                // Lấy dữ liệu cũ
+                $stmt = $pdo->prepare("SELECT * FROM books WHERE id = ?");
+                $stmt->execute(array($currentId));
+                $oldBook = $stmt->fetch(PDO::FETCH_ASSOC);
+
+                if (!$oldBook) {
+                    $err = 'Sách không tồn tại.';
+                } else {
+                    // Lấy dữ liệu gửi lên
+                    $title       = trim($_POST['title'] ?? '');
+                    $author      = trim($_POST['author'] ?? '');
+                    $category_id = $_POST['category_id'] ?: null;
+                    $total       = max(0, intval($_POST['total'] ?? 0));
+                    $isbn        = trim($_POST['isbn'] ?? '');
+
+                    if ($title === '') {
+                        $err = 'Tên sách không được để trống.';
+                    } elseif ($author === '') {
+                        $err = 'Tác giả không được để trống.';
+                    } else {
+
+                        // Giữ số bản đang mượn, tính lại available
+                        $diff      = $total - $oldBook['total'];
+                        $available = $oldBook['available'] + $diff;
+                        if ($available < 0) $available = 0;
+
+                        // Cập nhật
+                        $update = $pdo->prepare("
+                            UPDATE books 
+                            SET title = ?, author = ?, category_id = ?, total = ?, available = ?, isbn = ?
+                            WHERE id = ?
+                        ");
+                        $update->execute(array(
+                            $title,
+                            $author,
+                            $category_id,
+                            $total,
+                            $available,
+                            $isbn,
+                            $currentId
+                        ));
+
+                        audit_log('edit_book', "Edit book id=$currentId title=$title");
+
+                        $success = 'Cập nhật thông tin sách thành công.';
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ================== LOAD DỮ LIỆU SAU KHI XỬ LÝ ==================
+
+// Lấy danh sách sách (mới nhất)
 $sql = "SELECT b.*, c.name AS category_name 
         FROM books b 
         LEFT JOIN categories c ON b.category_id = c.id
@@ -20,79 +123,18 @@ $books = $stmt->fetchAll(PDO::FETCH_ASSOC);
 // Lấy danh sách thể loại
 $cats = $pdo->query("SELECT id, name FROM categories ORDER BY name")->fetchAll(PDO::FETCH_ASSOC);
 
-// Sách đang chọn
-$currentId = intval($_GET['id'] ?? 0);
-
-// Xử lý cập nhật sách
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
-    if (!check_csrf($_POST['csrf'] ?? '')) {
-        $err = 'Token không hợp lệ.';
-    } else {
-
-        $currentId = intval($_POST['id'] ?? 0);
-
-        if ($currentId <= 0) {
-            $err = 'Không xác định được sách cần sửa.';
-        } else {
-
-            // Lấy dữ liệu cũ
-            $stmt = $pdo->prepare("SELECT * FROM books WHERE id = ?");
-            $stmt->execute([$currentId]);
-            $oldBook = $stmt->fetch(PDO::FETCH_ASSOC);
-
-            if (!$oldBook) {
-                $err = 'Sách không tồn tại.';
-            } else {
-                // Lấy dữ liệu gửi lên
-                $title       = trim($_POST['title'] ?? '');
-                $author      = trim($_POST['author'] ?? '');
-                $category_id = $_POST['category_id'] ?: null;
-                $total       = max(0, intval($_POST['total'] ?? 0));
-                $isbn        = trim($_POST['isbn'] ?? '');
-
-                if ($title === '') {
-                    $err = 'Tên sách không được để trống.';
-                } elseif ($author === '') {
-                    $err = 'Tác giả không được để trống.';
-                } else {
-
-                    // Giữ số bản đang mượn, tính lại available
-                    $diff      = $total - $oldBook['total'];
-                    $available = $oldBook['available'] + $diff;
-                    if ($available < 0) $available = 0;
-
-                    // Cập nhật
-                    $update = $pdo->prepare("
-                        UPDATE books 
-                        SET title = ?, author = ?, category_id = ?, total = ?, available = ?, isbn = ?
-                        WHERE id = ?
-                    ");
-                    $update->execute([
-                        $title,
-                        $author,
-                        $category_id,
-                        $total,
-                        $available,
-                        $isbn,
-                        $currentId
-                    ]);
-
-                    audit_log('edit_book', "Edit book id=$currentId title=$title");
-
-                    $success = 'Cập nhật thông tin sách thành công.';
-                }
-            }
-        }
-    }
-}
-
-// Load lại sách sau khi submit
+// Load lại sách đang chọn (nếu còn tồn tại)
 $currentBook = null;
 if ($currentId > 0) {
     $stmt = $pdo->prepare("SELECT * FROM books WHERE id = ?");
-    $stmt->execute([$currentId]);
+    $stmt->execute(array($currentId));
     $currentBook = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    // Nếu sau khi xóa/sửa mà không còn sách này thì bỏ chọn
+    if (!$currentBook) {
+        $currentId   = 0;
+        $currentBook = null;
+    }
 }
 
 include '../core/header.php';   // ✔ đúng đường dẫn
@@ -128,10 +170,22 @@ include '../core/header.php';   // ✔ đúng đường dẫn
             <td><?= e($b['author']) ?></td>
             <td><?= e($b['category_name']) ?></td>
             <td><?= e($b['total']) ?></td>
-            <td>
+            <td style="white-space:nowrap;">
+              <!-- Nút SỬA -->
               <a href="book_edit_list.php?id=<?= e($b['id']) ?>" class="btn-small">
                 Sửa
               </a>
+
+              <!-- Nút XOÁ (POST + CSRF + confirm) -->
+              <form method="post"
+                    style="display:inline-block; margin:0; padding:0;"
+                    onsubmit="return confirm('Bạn có chắc chắn muốn xóa cuốn sách này không?');">
+                <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+                <input type="hidden" name="delete_id" value="<?= e($b['id']) ?>">
+                <button type="submit" class="btn-small">
+                  Xóa
+                </button>
+              </form>
             </td>
           </tr>
         <?php endforeach; ?>
@@ -206,4 +260,3 @@ include '../core/header.php';   // ✔ đúng đường dẫn
 </div>
 
 <?php include '../core/footer.php'; ?>   <!-- ✔ đúng đường dẫn -->
-

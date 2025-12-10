@@ -1,82 +1,148 @@
 <?php
 require_once '../core/functions.php';
 require_login();
-require_role(['thuthu','admin']);
+require_role(array('thuthu','admin'));  // dùng array() cho chắc ăn với mọi phiên bản PHP
 
 global $pdo;
 
+// Gọi các DAO(Tạo phiếu mượn trả)
+require_once '../core/dao/BookDAO.php';
+require_once '../core/dao/ReaderDAO.php';
+require_once '../core/dao/BorrowDAO.php';
+
+$bookDao   = new BookDAO($pdo);
+$readerDao = new ReaderDAO($pdo);
+$borrowDao = new BorrowDAO($pdo);
+
 $err = '';
 
+// ================== LẤY DỮ LIỆU CHO FORM ==================
+
 // Lấy danh sách sách còn available > 0
-$books = $pdo->query("
-    SELECT id, code, title, author, available 
-    FROM books 
-    WHERE available > 0 
-    ORDER BY title
-")->fetchAll(PDO::FETCH_ASSOC);
+$books = $bookDao->getAvailableBooks();
 
 // Lấy danh sách bạn đọc
-$readers = $pdo->query("
-    SELECT id, fullname 
-    FROM readers 
-    ORDER BY fullname
-")->fetchAll(PDO::FETCH_ASSOC);
+$readers = $readerDao->getAll();
 
+// Lấy danh sách phiếu đang mượn để dùng cho phiếu trả
+$borrowing_list = $borrowDao->getBorrowingList();
+
+// ================== XỬ LÝ SUBMIT ==================
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $action = $_POST['action'] ?? 'borrow'; // mặc định là tạo phiếu mượn
+
     if (!check_csrf($_POST['csrf'] ?? '')) {
         $err = 'Token không hợp lệ.';
     } else {
-        $book_id     = intval($_POST['book_id'] ?? 0);
-        $reader_id   = intval($_POST['reader_id'] ?? 0);
-        $borrow_date = trim($_POST['borrow_date'] ?? '');
-        $due_date    = trim($_POST['due_date'] ?? '');
 
-        if ($book_id <= 0) {
-            $err = 'Vui lòng chọn sách.';
-        } elseif ($reader_id <= 0) {
-            $err = 'Vui lòng chọn bạn đọc.';
-        } elseif ($borrow_date === '' || $due_date === '') {
-            $err = 'Vui lòng chọn ngày mượn và hạn trả.';
-        } else {
-            // Kiểm tra sách còn không
-            $stmt = $pdo->prepare("SELECT available FROM books WHERE id = ?");
-            $stmt->execute([$book_id]);
-            $book = $stmt->fetch(PDO::FETCH_ASSOC);
+        /* ========== TẠO PHIẾU TRẢ ========== */
+        if ($action === 'return') {
 
-            if (!$book || $book['available'] <= 0) {
-                $err = 'Sách đã hết số bản có thể mượn.';
+            $borrow_id   = intval($_POST['borrow_id'] ?? 0);
+            $return_date = trim($_POST['return_date'] ?? '');
+
+            if ($borrow_id <= 0) {
+                $err = 'Vui lòng chọn phiếu mượn để trả.';
+            } elseif ($return_date === '') {
+                $err = 'Vui lòng nhập ngày trả.';
             } else {
-                // Tạo phiếu mượn
-                $stmt = $pdo->prepare("
-                    INSERT INTO borrow (reader_id, user_id, book_id, borrow_date, due_date, status)
-                    VALUES (?, ?, ?, ?, ?, 'dang_muon')
-                ");
-                $stmt->execute([
-                    $reader_id,
-                    $_SESSION['user_id'] ?? null,
-                    $book_id,
-                    $borrow_date,
-                    $due_date
-                ]);
 
-                // Lấy MÃ PHIẾU MƯỢN (ID vừa tạo)
-                $borrow_id = $pdo->lastInsertId();
+                // Lấy phiếu mượn đang "đang mượn"
+                $row = $borrowDao->getById($borrow_id);
 
-                // Giảm số lượng còn lại
-                $upd = $pdo->prepare("UPDATE books SET available = available - 1 WHERE id = ?");
-                $upd->execute([$book_id]);
+                if (!$row || $row['status'] !== 'dang_muon') {
+                    $err = 'Phiếu mượn không tồn tại hoặc đã trả.';
+                } else {
 
-                audit_log('add_borrow', "Borrow book_id=$book_id reader_id=$reader_id");
+                    // Bắt đầu transaction cho an toàn
+                    $pdo->beginTransaction();
 
-                // Thông báo có kèm mã phiếu để dùng cho trang tính quá hạn
-                flash_set(
-                    'success',
-                    "Tạo phiếu mượn thành công. Mã phiếu là: <strong>#{$borrow_id}</strong>. " .
-                    "Hãy dùng mã này ở chức năng 'Tính số ngày quá hạn & tiền phạt'."
-                );
+                    try {
+                        // 1. Cập nhật phiếu mượn -> đã trả
+                        $borrowDao->markReturned($borrow_id, $return_date);
 
-                header('Location: borrow.php');
-                exit;
+                        // 2. Trả lại 1 bản sách
+                        $bookDao->increaseAvailable($row['book_id'], 1);
+
+                        $pdo->commit();
+
+                        audit_log(
+                            'return_book',
+                            "Return borrow_id=$borrow_id book_id={$row['book_id']} reader_id={$row['reader_id']}"
+                        );
+
+                        flash_set(
+                            'success',
+                            "Lập phiếu trả thành công cho mã phiếu mượn <strong>#{$borrow_id}</strong>."
+                        );
+                        header('Location: borrow.php');
+                        exit;
+
+                    } catch (Exception $e) {
+                        $pdo->rollBack();
+                        $err = 'Có lỗi khi lập phiếu trả. Vui lòng thử lại.';
+                    }
+                }
+            }
+
+        /* ========== TẠO PHIẾU MƯỢN ========== */
+        } else {
+
+            $book_id     = intval($_POST['book_id'] ?? 0);
+            $reader_id   = intval($_POST['reader_id'] ?? 0);
+            $borrow_date = trim($_POST['borrow_date'] ?? '');
+            $due_date    = trim($_POST['due_date'] ?? '');
+
+            if ($book_id <= 0) {
+                $err = 'Vui lòng chọn sách.';
+            } elseif ($reader_id <= 0) {
+                $err = 'Vui lòng chọn bạn đọc.';
+            } elseif ($borrow_date === '' || $due_date === '') {
+                $err = 'Vui lòng chọn ngày mượn và hạn trả.';
+            } else {
+
+                // Kiểm tra sách còn không
+                $book = $bookDao->getById($book_id);
+
+                if (!$book || $book['available'] <= 0) {
+                    $err = 'Sách đã hết số bản có thể mượn.';
+                } else {
+
+                    $pdo->beginTransaction();
+
+                    try {
+                        // Tạo phiếu mượn
+                        $borrow_id = $borrowDao->createBorrow(
+                            $reader_id,
+                            $_SESSION['user_id'] ?? null,
+                            $book_id,
+                            $borrow_date,
+                            $due_date
+                        );
+
+                        // Giảm số lượng còn lại
+                        $bookDao->decreaseAvailable($book_id, 1);
+
+                        $pdo->commit();
+
+                        audit_log('add_borrow', "Borrow book_id=$book_id reader_id=$reader_id");
+
+                        // Thông báo có kèm mã phiếu để dùng cho trang tính quá hạn
+                        flash_set(
+                            'success',
+                            "Tạo phiếu mượn thành công. Mã phiếu là: <strong>#{$borrow_id}</strong>. " .
+                            "Hãy dùng mã này ở chức năng 'Tính số ngày quá hạn & tiền phạt'."
+                        );
+
+                        header('Location: borrow.php');
+                        exit;
+
+                    } catch (Exception $e) {
+                        $pdo->rollBack();
+                        $err = 'Có lỗi khi tạo phiếu mượn. Vui lòng thử lại.';
+                    }
+                }
             }
         }
     }
@@ -95,8 +161,10 @@ include '../core/header.php';
       <p style="color:#d00000; margin-bottom:12px;"><?= e($err) ?></p>
     <?php endif; ?>
 
+    <!-- ================== FORM TẠO PHIẾU MƯỢN ================== -->
     <form method="post">
       <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+      <input type="hidden" name="action" value="borrow">
 
       <!-- CHỌN SÁCH -->
       <div class="form-group">
@@ -151,8 +219,41 @@ include '../core/header.php';
       phía trên. Bạn dùng mã đó để nhập vào chức năng
       <em>“Tính số ngày quá hạn &amp; tiền phạt”</em>.
     </p>
+
+    <!-- ================== FORM TẠO PHIẾU TRẢ ================== -->
+    <hr style="margin:32px 0; border:none; border-top:1px solid #eee;">
+
+    <h2 class="page-title">📗 Tạo phiếu trả</h2>
+
+    <form method="post">
+      <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+      <input type="hidden" name="action" value="return">
+
+      <div class="form-group">
+        <label>Phiếu mượn <span class="required">*</span></label>
+        <select name="borrow_id" required>
+          <option value="">-- Chọn phiếu mượn đang mượn --</option>
+          <?php foreach ($borrowing_list as $br): ?>
+            <option value="<?= e($br['id']) ?>">
+              #<?= e($br['id']) ?> - <?= e($br['book_title']) ?> - <?= e($br['reader_name']) ?>
+              (Mượn: <?= e($br['borrow_date']) ?>, Hạn: <?= e($br['due_date']) ?>)
+            </option>
+          <?php endforeach; ?>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Ngày trả <span class="required">*</span></label>
+        <input type="date" name="return_date"
+               value="<?= e($_POST['return_date'] ?? date('Y-m-d')) ?>" required>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-save">📗 Lưu phiếu trả</button>
+      </div>
+    </form>
+
   </div>
 </div>
 
 <?php include '../core/footer.php'; ?>
-
